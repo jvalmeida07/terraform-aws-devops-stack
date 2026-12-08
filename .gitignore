@@ -1,0 +1,27 @@
+# Diretório de providers e módulos baixados pelo terraform init
+.terraform/
+
+# Arquivos de estado (CONTÊM DADOS SENSÍVEIS DA INFRA — NUNCA VERSIONAR)
+*.tfstate
+*.tfstate.*
+
+# Variáveis reais com IPs/senhas (versionar apenas o .example)
+*.tfvars
+*.tfvars.json
+!terraform.tfvars.example
+
+# Planos salvos, overrides locais e logs de crash
+*.tfplan
+override.tf
+override.tf.json
+*_override.tf
+*_override.tf.json
+crash.log
+crash.*.log
+
+# Segurança extra: segredos e chaves SSH
+.env
+.env.*
+!.env.example
+*.pem
+*.key
