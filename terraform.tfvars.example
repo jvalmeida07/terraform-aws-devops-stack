@@ -1,0 +1,20 @@
+aws_region         = "us-east-1"
+environment        = "dev"
+app_name           = "devops-counter"
+vpc_cidr           = "10.0.0.0/16"
+public_subnet_cidr = "10.0.1.0/24"
+instance_type      = "t3.micro"
+root_volume_size   = 20
+
+# Caminho da sua chave PÚBLICA SSH (.pub) — nunca use nem versione a chave privada!
+ssh_public_key_path = "~/.ssh/id_ed25519.pub"
+
+# Restrinja SSH (22) e Grafana (3000) ao seu IP público (/32)
+# Dica no PowerShell para descobrir seu IP: (Invoke-RestMethod https://checkip.amazonaws.com).Trim()
+allowed_ssh_cidrs     = ["SEU_IP_PUBLICO/32"]
+allowed_grafana_cidrs = ["SEU_IP_PUBLICO/32"]
+
+# Repositório da aplicação e credenciais do Grafana
+app_repo_url     = "https://github.com/jvalmeida07/docker-compose-counter.git"
+grafana_user     = "admin"
+grafana_password = "troque-por-uma-senha-forte"
