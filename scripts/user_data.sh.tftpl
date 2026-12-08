@@ -1,0 +1,56 @@
+#!/bin/bash
+set -euxo pipefail
+
+export DEBIAN_FRONTEND=noninteractive
+
+# 1. Criar 1 GB de Swap para suportar a stack completa na t3.micro
+if [ ! -f /swapfile ]; then
+  fallocate -l 1G /swapfile
+  chmod 600 /swapfile
+  mkswap /swapfile
+  swapon /swapfile
+  echo '/swapfile none swap sw 0 0' >> /etc/fstab
+fi
+
+# 2. Instalar Docker Engine, Docker Compose Plugin e Git (Ubuntu 24.04)
+apt-get update -y
+apt-get install -y ca-certificates curl gnupg git
+
+install -m 0755 -d /etc/apt/keyrings
+curl -fsSL https://download.docker.com/linux/ubuntu/gpg -o /etc/apt/keyrings/docker.asc
+chmod a+r /etc/apt/keyrings/docker.asc
+
+echo \
+  "deb [arch=$(dpkg --print-architecture) signed-by=/etc/apt/keyrings/docker.asc] https://download.docker.com/linux/ubuntu \
+  $(. /etc/os-release && echo "$VERSION_CODENAME") stable" \
+  > /etc/apt/sources.list.d/docker.list
+
+apt-get update -y
+apt-get install -y docker-ce docker-ce-cli containerd.io docker-buildx-plugin docker-compose-plugin
+systemctl enable --now docker
+usermod -aG docker ubuntu
+
+# 3. Clonar aplicacao no mesmo caminho usado pelo pipeline de CD
+APP_DIR="/home/ubuntu/docker-compose-counter"
+
+if [ ! -d "$APP_DIR" ]; then
+  git clone "${app_repo_url}" "$APP_DIR"
+fi
+
+# 4. Gerar arquivo .env protegido (variaveis preenchidas pelo Terraform templatefile)
+cat <<'EOF' > "$APP_DIR/.env"
+NGINX_PORT=80
+REDIS_HOST=banco-redis
+REDIS_PORT=6379
+PROMETHEUS_PORT=9090
+GRAFANA_PORT=3000
+GRAFANA_USER=${grafana_user}
+GRAFANA_PASSWORD=${grafana_password}
+EOF
+
+chown -R ubuntu:ubuntu "$APP_DIR"
+chmod 600 "$APP_DIR/.env"
+
+# 5. Subir stack completa (Nginx + Flask + Redis + Prometheus + Grafana)
+cd "$APP_DIR"
+docker compose --profile monitoring up -d --build --wait
