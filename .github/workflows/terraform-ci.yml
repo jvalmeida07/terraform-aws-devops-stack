@@ -1,0 +1,55 @@
+name: CI - Validacao Terraform
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  terraform-checks:
+    name: Format, Validate, Lint e Seguranca
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout do codigo
+        uses: actions/checkout@v4
+
+      - name: Configurar Terraform
+        uses: hashicorp/setup-terraform@v3
+        with:
+          terraform_version: "1.17.2"
+          terraform_wrapper: false
+
+      - name: Verificar formatacao (terraform fmt)
+        run: terraform fmt -check -recursive -diff
+
+      - name: Inicializar providers sem backend
+        run: terraform init -backend=false
+
+      - name: Validar sintaxe e referencias (terraform validate)
+        run: terraform validate
+
+      - name: Configurar TFLint
+        uses: terraform-linters/setup-tflint@v4
+
+      - name: Executar linter (tflint)
+        run: tflint
+
+      - name: Auditoria de seguranca e quebra de linha LF
+        run: |
+          if grep -q $'\r' scripts/user_data.sh.tftpl; then
+            echo "ERRO: scripts/user_data.sh.tftpl contem CRLF. Converta para LF."
+            exit 1
+          fi
+
+          LEAKED=$(git ls-files '*.tfstate' '*.tfstate.*' '*.tfvars' '.env' '*.pem' '*.key')
+          if [ -n "$LEAKED" ]; then
+            echo "ERRO: arquivos sensiveis rastreados no Git:"
+            echo "$LEAKED"
+            exit 1
+          fi

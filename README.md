@@ -1,5 +1,7 @@
 # Terraform AWS DevOps Stack — IaC para DevOps Counter
 
+[![CI - Validacao Terraform](https://github.com/jvalmeida07/terraform-aws-devops-stack/actions/workflows/terraform-ci.yml/badge.svg)](https://github.com/jvalmeida07/terraform-aws-devops-stack/actions/workflows/terraform-ci.yml)
+
 Provisionamento 100% automatizado (**Infrastructure as Code**) na **AWS** usando **Terraform** para hospedar a stack full-stack e de observabilidade [docker-compose-counter](https://github.com/jvalmeida07/docker-compose-counter) (**Nginx + Flask/Gunicorn + Redis + Prometheus + Grafana**).
 
 Este projeto representa a evolução de deploy manual (*ClickOps*) para **Infraestrutura como Código reproduzível, segura e compatível com o AWS Free Tier**.
